@@ -48,6 +48,7 @@ Romantico: [
 ],
 
 Bailables: [
+  { artist: "Sebastián Yatra", link: "https://www.youtube.com/watch?v=Qz9gmiLBVFA", album: "Dharma", song: "Tacones Rojos", imagen: "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e029f6800546cfaaacb3fa4b145" },
   {artist:"Marc Anthony",link:"https://music.apple.com/us/album/tu-amor-me-hace-bien/201265551?i=201265833",album:"Valió la Pena",song:"Tu Amor Me Hace Bien",image:"https://is1-ssl.mzstatic.com/image/thumb/Features/96/08/dc/dj.lrssvrvw.jpg/600x600bb.jpg"},
   {artist:"Nana Mouskouri",link:"https://music.apple.com/us/album/piel-canela/1444074759?i=1444075270",album:"Un Bolero Por Favor",song:"Piel Canela",image:"https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/22/e6/e7/22e6e74b-f42a-0240-9e41-234e9c66afd7/00731458686323.rgb.jpg/600x600bb.jpg"},
   {artist:"Ricky Martin ft. Maluma",link:"https://music.apple.com/us/album/vente-pa-ca-feat-maluma/1155192059?i=1155192291",album:"Vente Pa' Ca (feat. Maluma) - Single",song:"Vente Pa' Ca (feat. Maluma)",image:"https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/72/53/b0/7253b093-c9a3-3970-c458-e6c69c5cd03c/886446092928.jpg/600x600bb.jpg"},

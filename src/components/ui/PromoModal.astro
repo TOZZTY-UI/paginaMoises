@@ -1,0 +1,67 @@
+---
+import ctaBackground from '../../assets/cta-background.webp';
+
+interface Props {
+  id?: string;
+  url?: string;
+  title?: string;
+  description?: string;
+  ctaLabel?: string;
+  cookieName?: string;
+  cookieMaxAgeDays?: number;
+}
+
+const {
+  id = 'promo-modal',
+   url = 'https://producciones.saxeventos.cl/',
+  title = 'Conoce nuestro nuevo espacio',
+  description = 'Descubre más información y novedades en nuestra página web.',
+  ctaLabel = 'Visitar página web',
+  cookieName = 'saxeventos_promo_dismissed',
+  cookieMaxAgeDays = 1,
+} = Astro.props;
+
+  const titleId = `${id}-title`;
+const descriptionId = `${id}-description`;
+---
+
+<dialog
+  class="promo-modal"
+  id={id}
+  closedby="any"
+  aria-labelledby={titleId}
+  aria-describedby={descriptionId}
+  data-promo-modal
+  data-cookie-name={cookieName}
+  data-cookie-max-age={cookieMaxAgeDays}
+>
+  <div
+    class="promo-modal__panel"
+    style={`--promo-background-image: url("${ctaBackground.src}")`}
+  >
+    <form method="dialog" class="promo-modal__close-form">
+      <button class="promo-modal__close" type="submit" aria-label="Cerrar promoción">
+        <span aria-hidden="true">×</span>
+      </button>
+    </form>
+
+    <p class="promo-modal__eyebrow">Una invitación especial</p>
+    <h2 id={titleId}>{title}</h2>
+    <p id={descriptionId} class="promo-modal__description">{description}</p>
+
+    <a
+      class="promo-modal__cta"
+      href={url}
+      data-promo-cta
+    >
+      {ctaLabel}
+      <span aria-hidden="true">↗</span>
+    </a>
+  </div>
+</dialog>
+
+<script src="../../scripts/components/ui/promo-modal.ts"></script>
+
+<style>
+  @import '../../styles/components/ui/promo-modal.css';
+</style>

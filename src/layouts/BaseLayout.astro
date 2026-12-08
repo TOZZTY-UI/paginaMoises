@@ -4,6 +4,7 @@ import '../styles/components/page-transitions.css';
 import AnimatedSidebar from '../components/ux/AnimatedSidebar.astro';
 import Footer from '../components/layout/Footer.astro';
 import SEO from '../components/seo/SEO.astro';
+import PromoModal from '../components/ui/PromoModal.astro';
 import { seo, type SEOPage } from '../data/seo';
 
 type Props = {
@@ -37,6 +38,7 @@ const pageDescription = description ?? seoData?.description ?? '';
       </main>
       {showFooter && <Footer />}
     </AnimatedSidebar>
+    <PromoModal />
   </body>
 </html>
 
