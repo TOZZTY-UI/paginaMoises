@@ -1,9 +1,17 @@
 ---
+import {
+  normalizeSEOUrl,
+  seo,
+  toOfferSchema,
+  type SEOOffer,
+} from '../../data/seo';
+
 interface Props {
   title: string;
   description: string;
   image?: string;
   noIndex?: boolean;
+  offers?: readonly SEOOffer[];
 }
 
 import defaultSocialImage from '../../assets/images/YO/file_000000001a70820ea1065f0bc7e02e3e.png';
@@ -13,19 +21,60 @@ const {
   description,
   image = defaultSocialImage.src,
   noIndex = false,
+  offers = [],
 } = Astro.props;
 const site = Astro.site ?? new URL("https://saxeventos.cl");
-const canonical = new URL(Astro.url.pathname, site).href;
+const canonical = normalizeSEOUrl(Astro.url.pathname, site)
+  ?? new URL(Astro.url.pathname, site).href;
 const imageUrl = new URL(image, site).href;
 const logoUrl = new URL("/icons/logo.png", site).href;
+const businessImageUrl = new URL(defaultSocialImage.src, site).href;
+const businessDescription = seo.home.description;
 const robots = noIndex
   ? "noindex, nofollow"
   : "index, follow, max-image-preview:large";
 const imageType = imageUrl.endsWith(".png")
   ? "image/png"
-  : imageUrl.endsWith(".jpg") || imageUrl.endsWith(".jpeg")
-    ? "image/jpeg"
-    : "image/webp";
+    : imageUrl.endsWith(".jpg") || imageUrl.endsWith(".jpeg")
+      ? "image/jpeg"
+      : "image/webp";
+
+const resolveOfferUrl = (url?: string) => {
+  if (!url) return canonical;
+
+  return normalizeSEOUrl(url, site) ?? canonical;
+};
+
+const offerCatalogId = `${canonical}#offer-catalog`;
+const catalogOffers = offers.flatMap((offer) => {
+  const offerUrl = resolveOfferUrl(offer.url);
+  const offerSchema = toOfferSchema(offer, offerUrl);
+  if (!offerSchema) return [];
+
+  return [{
+    ...offerSchema,
+    itemOffered: {
+      "@type": "Service",
+      name: offer.name,
+      ...(offer.description ? { description: offer.description } : {}),
+      url: offerUrl,
+    },
+  }];
+});
+const offerCatalog = catalogOffers.length > 0
+  ? {
+      "@type": "OfferCatalog",
+      "@id": offerCatalogId,
+      name: `Ofertas de ${title}`,
+      url: canonical,
+      numberOfItems: catalogOffers.length,
+      itemListElement: catalogOffers.map((offer, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        item: offer,
+      })),
+    }
+  : undefined;
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -36,8 +85,8 @@ const structuredData = {
       name: "SaxEventos",
       url: site.href,
       logo: logoUrl,
-      image: imageUrl,
-      description,
+      image: businessImageUrl,
+      description: businessDescription,
       telephone: "+56 9 4925 1898",
       email: "saxoeventos@outlook.com",
       priceRange: "$$",
@@ -51,6 +100,7 @@ const structuredData = {
       },
       areaServed: { "@type": "Country", name: "Chile" },
       founder: { "@type": "Person", name: "Moisés Larenas" },
+      ...(offerCatalog ? { hasOfferCatalog: { "@id": offerCatalogId } } : {}),
       sameAs: [
         "https://www.instagram.com/saxoeventos",
         "https://www.facebook.com/share/152hUi3kWo1/",
@@ -79,7 +129,9 @@ const structuredData = {
       inLanguage: "es-CL",
       isPartOf: { "@id": `${site.href}#website` },
       mainEntityOfPage: canonical,
+      ...(offerCatalog ? { mainEntity: { "@id": offerCatalogId } } : {}),
     },
+    ...(offerCatalog ? [offerCatalog] : []),
   ],
 };
 ---

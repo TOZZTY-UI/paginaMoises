@@ -1,6 +1,14 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { services } from "../../data/services/ts/services";
+import {
+  createSEOOffer,
+  formatCLPPrice,
+  getOfferId,
+  getDiscountPercent,
+  normalizeSEOUrl,
+  type SEOOffer,
+} from "../../data/seo";
 import InteractiveHoverButton from '../../components/ui/InteractiveHoverButton.astro';
 
 type Props = {
@@ -21,12 +29,37 @@ export function getStaticPaths() {
 }
 
 const { title, description, service } = Astro.props as Props;
-const getOriginalPrice = (price: number | string | undefined) => {
-  if (price === undefined || price === null) return null;
-  const numericPrice = Number(String(price).replace(/[^\d]/g, ''));
-  if (!Number.isFinite(numericPrice) || numericPrice <= 0) return null;
-  return Math.round((numericPrice / 0.75) / 10) * 10;
-};
+const site = Astro.site ?? new URL('https://saxeventos.cl');
+const serviceUrl = normalizeSEOUrl(Astro.url.pathname, site)
+  ?? new URL(Astro.url.pathname, site).href;
+const subServiceOffers = (service.subServices ?? [])
+  .map((subService) => createSEOOffer({
+    name: subService.name,
+    description: subService.description,
+    price: subService.price,
+    originalPrice: subService.originalPrice,
+    url: `/servicios/${service.slug}/${subService.slug}`,
+  }))
+  .filter((offer): offer is SEOOffer => Boolean(offer));
+const hasPricedSubservices = subServiceOffers.length > 0;
+const categoryOffer = hasPricedSubservices
+  ? undefined
+  : createSEOOffer({
+      name: service.title,
+      description: service.description,
+      price: service.price,
+      originalPrice: service.originalPrice,
+      url: `/servicios/${service.slug}`,
+    });
+const pageOffers = hasPricedSubservices
+  ? subServiceOffers
+  : categoryOffer
+    ? [categoryOffer]
+    : [];
+const categoryPriceLabel = categoryOffer ? formatCLPPrice(categoryOffer.price) : undefined;
+const categoryOriginalPriceLabel = categoryOffer
+  ? formatCLPPrice(categoryOffer.originalPrice)
+  : undefined;
 const detail = service.detail ?? {
   intro: service.description,
   objectiveEyebrow: 'Sobre este servicio',
@@ -45,9 +78,12 @@ const detail = service.detail ?? {
   ctaLabel: 'Consultar disponibilidad',
   ctaHref: '/contacto',
 };
+const finalCtaHref = categoryOffer ? detail.ctaHref : '/contacto';
+const finalCtaLabel = categoryOffer ? detail.ctaLabel : 'Consultar disponibilidad';
 ---
 
 <BaseLayout title={`${title} | SaxEventos`} description={description}
+  offers={pageOffers}
 >
   <article class="service-detail">
     <a class="service-detail__back" href="/servicios">← Todos los servicios</a>
@@ -58,7 +94,21 @@ const detail = service.detail ?? {
         <h1>{service.title}</h1>
       </div>
 
-      {service.subServices?.length ? (
+      {categoryOffer && categoryPriceLabel ? (
+        <div class="service-detail__summary">
+          <p class="service-detail__summary-label">
+            {categoryOriginalPriceLabel ? 'Precio promocional' : 'Precio vigente'}
+          </p>
+          {categoryOriginalPriceLabel ? (
+            <span>
+              Precio habitual: <del>$ {categoryOriginalPriceLabel}</del>
+            </span>
+          ) : null}
+          <strong>$ {categoryPriceLabel}</strong>
+          <span>{service.period ?? 'Por evento'}</span>
+          <p>Precio publicado para esta propuesta. Consulta disponibilidad para tu fecha.</p>
+        </div>
+      ) : service.subServices?.length ? (
         <div class="service-detail__hero-options">
           <p class="service-detail__eyebrow">Opciones disponibles</p>
           <h2 id="service-offers-title">Elige el servicio ideal para tu evento.</h2>
@@ -68,37 +118,68 @@ const detail = service.detail ?? {
     </div>
 
     {service.subServices?.length ? (
-      <section class="service-detail__offers" aria-labelledby="service-offers-title">
+      <section
+        class="service-detail__offers"
+        aria-labelledby={categoryOffer ? undefined : 'service-offers-title'}
+        aria-label={categoryOffer ? 'Opciones disponibles' : undefined}
+      >
         <div class="service-detail__offers-grid">
-          {service.subServices.map((subService) => (
-            <article class="service-detail__offer">
-              <div class="service-detail__offer-copy">
-                <h3>{subService.name}</h3>
-                <p>{subService.description}</p>
-                <ul class="service-detail__offer-highlights">
-                  {subService.highlights.slice(0, 3).map((highlight) => <li>{highlight}</li>)}
-                </ul>
-              </div>
+          {service.subServices.map((subService) => {
+            const currentPriceLabel = formatCLPPrice(subService.price);
+            const originalPriceLabel = formatCLPPrice(subService.originalPrice);
+            const discountPercent = getDiscountPercent(
+              subService.price,
+              subService.originalPrice,
+            );
 
-              <footer class="service-detail__offer-footer">
-                <div>
-                  {subService.price && (subService.originalPrice || getOriginalPrice(subService.price)) ? (
-                    <span class="service-detail__offer-original-price">
-                      $ {subService.originalPrice ?? getOriginalPrice(subService.price)?.toLocaleString('es-CL')}
-                    </span>
-                  ) : null}
-                  <div class="service-detail__offer-current-price">
-                    <strong>{subService.price ? `$ ${subService.price}` : subService.priceLabel ?? 'Consultar'}</strong>
-                    {subService.price && (subService.originalPrice || getOriginalPrice(subService.price)) ? <span class="service-detail__offer-discount">-25%</span> : null}
-                  </div>
-                  <span>Por evento</span>
+            return (
+              <article class="service-detail__offer">
+                <div class="service-detail__offer-copy">
+                  <h3>{subService.name}</h3>
+                  <p>{subService.description}</p>
+                  <ul class="service-detail__offer-highlights">
+                    {subService.highlights.slice(0, 3).map((highlight) => <li>{highlight}</li>)}
+                  </ul>
                 </div>
-                <a class="service-detail__offer-link" href={`/servicios/${service.slug}/${subService.slug}`}>
-                  Ver detalles <span aria-hidden="true">↗</span>
-                </a>
-              </footer>
-            </article>
-          ))}
+
+                <footer class="service-detail__offer-footer">
+                  <div>
+                    {discountPercent && originalPriceLabel ? (
+                      <span class="service-detail__offer-original-price">
+                        <span>Precio habitual</span>
+                        <del>$ {originalPriceLabel}</del>
+                      </span>
+                    ) : null}
+                    <div class="service-detail__offer-current-price">
+                      <span class="service-detail__offer-price-label">
+                        {discountPercent
+                          ? 'Precio promocional'
+                          : currentPriceLabel
+                            ? 'Precio vigente'
+                            : 'Precio a convenir'}
+                      </span>
+                      <div class="service-detail__offer-current-value">
+                        <strong>
+                          {currentPriceLabel ? `$ ${currentPriceLabel}` : subService.priceLabel ?? 'Consultar'}
+                        </strong>
+                        {discountPercent ? (
+                          <span class="service-detail__offer-discount">-{discountPercent}%</span>
+                        ) : null}
+                      </div>
+                    </div>
+                    <span class="service-detail__offer-period">Por evento</span>
+                  </div>
+                  <a
+                    class="service-detail__offer-link"
+                    href={`/servicios/${service.slug}/${subService.slug}`}
+                    aria-label={`Ver detalles de ${subService.name}`}
+                  >
+                    Ver detalles <span aria-hidden="true">↗</span>
+                  </a>
+                </footer>
+              </article>
+            );
+          })}
         </div>
       </section>
     ) : null}
@@ -142,7 +223,7 @@ const detail = service.detail ?? {
     <section class="service-detail__final-cta" aria-label="Solicitar información">
       <p class="service-detail__eyebrow">{detail.finalEyebrow}</p>
       <h2>{detail.finalTitle}</h2>
-      <InteractiveHoverButton href={detail.ctaHref} text={detail.ctaLabel} className="service-detail__cta" />
+      <InteractiveHoverButton href={finalCtaHref} text={finalCtaLabel} className="service-detail__cta" />
     </section>
   </article>
 </BaseLayout>
@@ -155,13 +236,11 @@ const detail = service.detail ?? {
   serviceType: 'Música de saxofón en vivo para eventos',
   provider: { '@id': 'https://saxeventos.cl/#business' },
   areaServed: { '@type': 'Country', name: 'Chile' },
-  url: new URL(Astro.url.pathname, Astro.site ?? 'https://saxeventos.cl').href,
-  ...(service.price ? { offers: {
-    '@type': 'Offer',
-    price: service.price,
-    priceCurrency: 'CLP',
-    availability: 'https://schema.org/InStock',
-  } } : {}),
+  url: serviceUrl,
+  ...(categoryOffer ? { offers: { '@id': getOfferId(serviceUrl) } } : {}),
+  ...(hasPricedSubservices
+    ? { hasOfferCatalog: { '@id': `${serviceUrl}#offer-catalog` } }
+    : {}),
 })} />
 
 <style>

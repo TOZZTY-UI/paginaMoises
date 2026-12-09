@@ -18,6 +18,10 @@ document.querySelectorAll<HTMLElement>('[data-sidebar]').forEach((shell) => {
   };
   const open = () => {
     oldOverflow = document.body.style.overflow;
+    // The frame is a document-height surface. Pivoting its 3D transform at
+    // the current viewport keeps the visible slice coherent at any scroll
+    // position instead of rotating around the document's top edge.
+    frame.style.setProperty('--sidebar-scroll-origin', `${window.scrollY}px`);
     document.body.style.overflow = 'hidden';
     sidebar.inert = false;
     sidebar.setAttribute('aria-hidden', 'false');

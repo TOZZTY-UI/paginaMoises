@@ -1,5 +1,7 @@
 ---
 import SEO from '../components/seo/SEO.astro';
+import AnimatedSidebar from '../components/ux/AnimatedSidebar.astro';
+import PromoModal from '../components/ui/PromoModal.astro';
 import '../styles/base/global.css';
 import '../styles/components/page-transitions.css';
 import { seo, type SEOPage } from '../data/seo';
@@ -27,7 +29,10 @@ const seoData = seo[page];
     <slot name="head" />
   </head>
   <body>
-    <slot />
+    <AnimatedSidebar>
+      <slot />
+    </AnimatedSidebar>
+    <PromoModal />
   </body>
 </html>
 

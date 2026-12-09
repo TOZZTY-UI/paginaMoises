@@ -2,6 +2,13 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import ButtonPay from '../../../components/ux/ButtonPay.astro';
 import { services, type ServiceSubService } from '../../../data/services/ts/services';
+import {
+  createSEOOffer,
+  formatCLPPrice,
+  getOfferId,
+  normalizeSEOUrl,
+} from '../../../data/seo';
+import InteractiveHoverButton from '../../../components/ui/InteractiveHoverButton.astro';
 import maestroMascotaImage from '../../../assets/images/funerario/IMG-20260716-WA0683.jpg';
 import packFunerarioImage from '../../../assets/images/funerario/20260109_162323.jpg';
 import saxofonLedChispaFriaImage from '../../../assets/images/YO/servicios/Saxofón LED + chispa fría.jpeg';
@@ -24,6 +31,24 @@ export function getStaticPaths() {
 }
 
 const { service, subService } = Astro.props as Props;
+const site = Astro.site ?? new URL('https://saxeventos.cl');
+const subServiceUrl = normalizeSEOUrl(Astro.url.pathname, site)
+  ?? new URL(Astro.url.pathname, site).href;
+const subServiceOffer = createSEOOffer({
+  name: subService.name,
+  description: subService.description,
+  price: subService.price,
+  originalPrice: subService.originalPrice,
+  url: `/servicios/${service.slug}/${subService.slug}`,
+});
+const currentPriceLabel = subServiceOffer
+  ? formatCLPPrice(subServiceOffer.price)
+  : undefined;
+const originalPriceLabel = subServiceOffer
+  ? formatCLPPrice(subServiceOffer.originalPrice)
+  : undefined;
+const discountPercent = subServiceOffer?.discountPercent;
+const displayPriceLabel = currentPriceLabel ?? subService.priceLabel;
 const detail = subService.detail ?? {
   sectionEyebrow: 'Una propuesta a tu medida',
   sectionTitle: subService.name,
@@ -33,9 +58,21 @@ const detail = subService.detail ?? {
   ctaLabel: 'Consultar disponibilidad',
   imageAlt: `Presentación de ${subService.name}`,
 };
-const paymentHref = subService.paymentHref && subService.paymentHref !== '.'
-  ? subService.paymentHref
-  : '/contacto';
+const paymentHref = subService.paymentHref?.trim() ?? '';
+const hasValidPaymentLink = (() => {
+  if (!paymentHref) return false;
+
+  try {
+    const candidate = new URL(paymentHref, subServiceUrl);
+    return candidate.protocol === 'https:'
+      && candidate.hostname === 'www.flow.cl'
+      && candidate.pathname === '/btn.php'
+      && Boolean(candidate.searchParams.get('token'));
+  } catch {
+    return false;
+  }
+})();
+const canPay = Boolean(subServiceOffer && hasValidPaymentLink);
 // Las imágenes de `src/assets` deben importarse para que Astro las procese.
 const assetImages: Record<string, string> = {
   '/assets/images/funerario/IMG-20260716-WA0683.jpg': maestroMascotaImage.src,
@@ -50,6 +87,7 @@ const imageUrl = assetImages[subService.image]
   title={`${subService.name} | ${service.title}`}
   description={subService.description}
   image={imageUrl}
+  offers={subServiceOffer ? [subServiceOffer] : undefined}
 >
   <article class="service-detail service-detail--subservice">
     <a class="service-detail__back" href={`/servicios/${service.slug}`}>
@@ -61,7 +99,39 @@ const imageUrl = assetImages[subService.image]
         <p class="service-detail__eyebrow">{service.title}</p>
         <h1>{subService.name}</h1>
         <p class="service-detail__lead">{subService.description}</p>
-        <ButtonPay href={paymentHref} name={`Pagar y reservar ${subService.name} ↗`} />
+        {displayPriceLabel ? (
+          <dl class="service-detail__price">
+            <div class="service-detail__price-current">
+              <dt>
+                {originalPriceLabel
+                  ? 'Precio promocional'
+                  : currentPriceLabel
+                    ? 'Precio del servicio'
+                    : 'Precio del servicio a convenir'}
+              </dt>
+              <dd>
+                <strong>{currentPriceLabel ? `$ ${currentPriceLabel}` : displayPriceLabel}</strong>
+                {currentPriceLabel ? <span>CLP · Por evento</span> : null}
+                {discountPercent ? <span>-{discountPercent}% de descuento</span> : null}
+              </dd>
+            </div>
+            {originalPriceLabel ? (
+              <div class="service-detail__price-original">
+                <dt>Precio habitual</dt>
+                <dd><del>$ {originalPriceLabel}</del></dd>
+              </div>
+            ) : null}
+          </dl>
+        ) : null}
+        {canPay ? (
+          <ButtonPay href={paymentHref} name={`Pagar y reservar ${subService.name} ↗`} />
+        ) : (
+          <InteractiveHoverButton
+            href="/contacto"
+            text={detail.ctaLabel}
+            className="service-detail__cta"
+          />
+        )}
       </div>
 
       <figure class="service-detail__image service-detail__image--hero">
@@ -100,7 +170,15 @@ const imageUrl = assetImages[subService.image]
     <section class="service-detail__final-cta" aria-label="Reservar servicio">
       <p class="service-detail__eyebrow">{detail.finalEyebrow}</p>
       <h2>{detail.finalTitle}</h2>
-       <ButtonPay href={paymentHref} name={`Pagar y reservar ${subService.name} ↗`} />
+      {canPay ? (
+        <ButtonPay href={paymentHref} name={`Pagar y reservar ${subService.name} ↗`} />
+      ) : (
+        <InteractiveHoverButton
+          href="/contacto"
+          text={detail.ctaLabel}
+          className="service-detail__cta"
+        />
+      )}
     </section>
   </article>
 </BaseLayout>
@@ -113,7 +191,8 @@ const imageUrl = assetImages[subService.image]
   serviceType: 'Música de saxofón en vivo para eventos',
   provider: { '@id': 'https://saxeventos.cl/#business' },
   areaServed: { '@type': 'Country', name: 'Chile' },
-  url: new URL(Astro.url.pathname, Astro.site ?? 'https://saxeventos.cl').href,
+  url: subServiceUrl,
+  ...(subServiceOffer ? { offers: { '@id': getOfferId(subServiceUrl) } } : {}),
 })} />
 
 <style>

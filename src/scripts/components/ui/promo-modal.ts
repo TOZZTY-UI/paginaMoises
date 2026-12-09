@@ -21,7 +21,9 @@ if (modal) {
 
     // `closedby` is progressive enhancement. This fallback covers browsers
     // that do not yet implement light-dismiss for native dialogs.
-    if (!('closedBy' in modal)) {
+    const supportsClosedBy = 'closedBy' in (modal as object);
+
+    if (!supportsClosedBy) {
       const isOutside = (event: PointerEvent) => {
         const rect = modal.getBoundingClientRect();
         return (
@@ -32,11 +34,11 @@ if (modal) {
         );
       };
 
-      modal.addEventListener('pointerdown', (event) => {
+      modal.addEventListener('pointerdown', (event: PointerEvent) => {
         pressedOutside = isOutside(event);
       });
 
-      modal.addEventListener('pointerup', (event) => {
+      modal.addEventListener('pointerup', (event: PointerEvent) => {
         if (pressedOutside && isOutside(event) && modal.open) modal.close();
         pressedOutside = false;
       });

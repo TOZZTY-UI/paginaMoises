@@ -1,5 +1,6 @@
 ---
 import InteractiveHoverButton from '../ui/InteractiveHoverButton.astro';
+import { getDiscountPercent, normalizeCLPPrice } from '../../data/seo';
 
 export type PricePlan = {
   name: string;
@@ -23,48 +24,60 @@ const {
   plans,
 } = Astro.props;
 
-const getOriginalPrice = (price: string, originalPrice?: string) => {
-  if (originalPrice) return originalPrice;
-  const numericPrice = Number(price.replace(/[^\d]/g, ''));
-  if (!Number.isFinite(numericPrice) || numericPrice <= 0) return null;
-  return new Intl.NumberFormat('es-CL').format(Math.round((numericPrice / 0.75) / 10) * 10);
-};
 ---
 
 <section class="price" aria-labelledby="price-title">
   <header class="price__heading">
     <p class="price__eyebrow">Propuestas musicales</p>
-    <h2 id="price-title">{title}</h2>
+    <h1 id="price-title">{title}</h1>
     <p class="price__subtitle">{subtitle}</p>
   </header>
 
   <div class="price__grid">
-    {plans.map((plan) => (
-      <article class:list={["price-card", { "price-card--featured": plan.featured }]}>
-        {plan.featured && <span class="price-card__badge">Más elegido</span>}
-        <h3>{plan.name}</h3>
-        {getOriginalPrice(plan.price, plan.originalPrice) ? (
-          <span class="price-card__original-price">
-            $ {getOriginalPrice(plan.price, plan.originalPrice)}
-          </span>
-        ) : null}
-        <div class="price-card__current-price">
-          <p class="price-card__amount">{plan.price}</p>
-          {getOriginalPrice(plan.price, plan.originalPrice) ? <span class="price-card__discount">-25%</span> : null}
-        </div>
-        <p class="price-card__period">{plan.period ?? 'por evento'}</p>
+    {plans.map((plan) => {
+      const discountPercent = getDiscountPercent(plan.price, plan.originalPrice);
+      const hasDiscount = discountPercent !== undefined;
+      const hasNumericPrice = normalizeCLPPrice(plan.price) !== undefined;
 
-        <ul class="price-card__features">
-          {plan.features.map((feature) => <li>{feature}</li>)}
-        </ul>
+      return (
+        <article class:list={["price-card", { "price-card--featured": plan.featured }]}>
+          {plan.featured && <span class="price-card__badge">Más elegido</span>}
+          <h3>{plan.name}</h3>
+          {hasDiscount ? (
+            <div class="price-card__original-price">
+              <span>Precio habitual</span>
+              <del>$ {plan.originalPrice}</del>
+            </div>
+          ) : null}
+          <div class="price-card__current-price">
+            <span class="price-card__current-label">
+              {hasDiscount
+                ? 'Precio promocional'
+                : hasNumericPrice
+                  ? 'Precio vigente'
+                  : 'Precio a convenir'}
+            </span>
+            <div class="price-card__current-value">
+              <p class="price-card__amount">{plan.price}</p>
+              {hasNumericPrice ? <span class="price-card__currency">CLP</span> : null}
+              {hasDiscount ? <span class="price-card__discount">-{discountPercent}%</span> : null}
+            </div>
+          </div>
+          <p class="price-card__period">{plan.period ?? 'por evento'}</p>
 
-        <InteractiveHoverButton
-          href={plan.href ?? '/contacto'}
-          text="Ver servicio"
-          className="price-card__cta"
-        />
-      </article>
-    ))}
+          <ul class="price-card__features">
+            {plan.features.map((feature) => <li>{feature}</li>)}
+          </ul>
+
+          <InteractiveHoverButton
+            href={plan.href ?? '/contacto'}
+            text="Ver servicio"
+            aria-label={`Ver servicio ${plan.name}`}
+            className="price-card__cta"
+          />
+        </article>
+      );
+    })}
   </div>
 </section>
 

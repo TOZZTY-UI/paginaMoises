@@ -1,4 +1,4 @@
-.landing-services {
+main .landing-services {
   display: grid;
   grid-template-columns: .85fr 1.3fr;
   gap: clamp(3rem, 9vw, 9rem);
@@ -8,63 +8,85 @@
   align-content: center;
   margin-inline: auto;
   padding: clamp(5rem, 11vw, 10rem) clamp(1.25rem, 5vw, 4rem);
-  background: var(--color-surface);
+  background: var(--dorado);
+  color: var(--negro);
 }
 
-.section-heading h2 {
+.landing-services .section-heading h2 {
   margin: 0;
-  color: var(--color-text);
+  color: var(--negro);
   font-size: clamp(2.7rem, 6vw, 6rem);
   letter-spacing: -.07em;
 }
 
-.service-list {
-  border-top: 1px solid var(--color-border);
+.section-heading h2 em,
+.landing-services .section-index {
+  color: var(--burdeos);
 }
 
-.service-item {
+.service-list {
+  border-top: 1px solid var(--burdeos);
+}
+
+main .landing-services .service-item {
   display: grid;
   grid-template-columns: 3rem 1fr 2rem;
   gap: 1rem;
   align-items: center;
   padding: 1.6rem 0;
-  border-bottom: 1px solid var(--color-border);
-  color: var(--color-text);
-  transition: padding .25s ease, color .25s ease;
+  border-bottom: 1px solid var(--burdeos);
+  color: var(--negro);
+  transition: padding .25s ease, color .25s ease, background-color .25s ease, border-color .25s ease;
 }
 
-.service-item:hover {
+main .landing-services .service-item:is(:hover, :focus-visible) {
   padding-inline: .8rem;
-  color: var(--color-primary);
+  border-color: var(--marfil);
+  background-color: var(--burdeos);
+  color: var(--marfil);
 }
 
-.service-number {
-  color: var(--color-primary);
+main .landing-services .service-number {
+  color: var(--burdeos);
   font: .75rem var(--font-body);
 }
 
-.service-item strong,
-.service-item small {
+main .landing-services .service-item strong,
+main .landing-services .service-item small {
   display: block;
 }
 
-.service-item strong {
+main .landing-services .service-item strong {
+  color: var(--negro);
   font-family: var(--font-display);
   font-size: clamp(1.3rem, 2vw, 1.75rem);
 }
 
-.service-item small {
+main .landing-services .service-item small {
   max-width: 27rem;
   margin-top: .35rem;
-  color: var(--color-text-muted);
+  color: var(--negro);
   font-size: .82rem;
   line-height: 1.45;
 }
 
-.service-item b {
+main .landing-services .service-item b {
   justify-self: end;
+  color: var(--negro);
   font-size: 1.2rem;
   font-weight: 400;
+}
+
+main .landing-services .service-item:is(:hover, :focus-visible) .service-number,
+main .landing-services .service-item:is(:hover, :focus-visible) strong,
+main .landing-services .service-item:is(:hover, :focus-visible) small,
+main .landing-services .service-item:is(:hover, :focus-visible) b {
+  color: var(--marfil);
+}
+
+main .landing-services .service-item:focus-visible {
+  outline: 3px solid var(--marfil);
+  outline-offset: 3px;
 }
 
 @media (max-width: 760px) {
@@ -76,7 +98,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .service-item {
+  main .landing-services .service-item {
     transition: none;
   }
 }

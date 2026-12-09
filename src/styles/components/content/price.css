@@ -20,7 +20,7 @@
     text-transform: uppercase;
   }
 
-  .price__heading h2 {
+  .price__heading h1 {
     font-size: clamp(2.2rem, 5vw, 4.6rem);
   }
 
@@ -96,20 +96,37 @@
   }
 
   .price-card__original-price {
-    display: block;
+    display: grid;
+    gap: .25rem;
     margin-top: 2rem;
     color: color-mix(in srgb, currentColor 62%, transparent);
     font-size: .9rem;
-    text-decoration: line-through;
+  }
+
+  .price-card__original-price span,
+  .price-card__current-label {
+    color: color-mix(in srgb, currentColor 62%, transparent);
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .price-card__original-price del {
     text-decoration-thickness: 1px;
   }
 
   .price-card__current-price {
+    display: grid;
+    gap: .35rem;
+    margin-top: .35rem;
+  }
+
+  .price-card__current-value {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: .65rem;
-    margin-top: .35rem;
   }
 
   .price-card__discount {
@@ -119,6 +136,11 @@
     font-size: .72rem;
     font-weight: 700;
     line-height: 1;
+  }
+
+  .price-card__currency {
+    color: color-mix(in srgb, currentColor 62%, transparent);
+    font-size: .8rem;
   }
 
   .price-card__period {

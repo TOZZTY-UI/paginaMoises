@@ -1,20 +1,33 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { services as servicios } from '../../data/services/ts/services';
+import {
+  createSEOOffersFromServices,
+  formatCLPPrice,
+  getDiscountPercent,
+} from '../../data/seo';
 import Price from '../../components/content/Price.astro';
 
-const planes = servicios.map((servicio) => ({
-  slug: servicio.slug,
-  name: servicio.title,
-  price: servicio.price && servicio.price !== 'Consultar' ? `$ ${servicio.price}` : 'Consultar',
-  originalPrice: servicio.originalPrice ? `$ ${servicio.originalPrice}` : undefined,
-  period: servicio.period ?? 'Por proyecto',
-  features: servicio.features,
-  href: `/servicios/${servicio.slug}`,
-  featured: servicio.featured ?? false,
-}));
+const planes = servicios.map((servicio) => {
+  const priceLabel = formatCLPPrice(servicio.price);
+  const originalPriceLabel = formatCLPPrice(servicio.originalPrice);
+  const discountPercent = getDiscountPercent(servicio.price, servicio.originalPrice);
+
+  return {
+    slug: servicio.slug,
+    name: servicio.title,
+    price: priceLabel ? `$ ${priceLabel}` : 'Consultar',
+    originalPrice: discountPercent && originalPriceLabel ? originalPriceLabel : undefined,
+    period: servicio.period ?? 'Por proyecto',
+    features: servicio.features,
+    href: `/servicios/${servicio.slug}`,
+    featured: servicio.featured ?? false,
+  };
+});
+
+const seoOffers = createSEOOffersFromServices(servicios);
 ---
-<BaseLayout page="servicios">
+<BaseLayout page="servicios" offers={seoOffers}>
   <Price
     title="Servicios pensados para avanzar"
     subtitle="Elige la solución que mejor encaja con tu proyecto y descubre todo lo que incluye."

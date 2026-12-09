@@ -5,18 +5,27 @@ import AnimatedSidebar from '../components/ux/AnimatedSidebar.astro';
 import Footer from '../components/layout/Footer.astro';
 import SEO from '../components/seo/SEO.astro';
 import PromoModal from '../components/ui/PromoModal.astro';
-import { seo, type SEOPage } from '../data/seo';
+import { seo, type SEOOffer, type SEOPage } from '../data/seo';
 
 type Props = {
   showFooter?: boolean;
   image?: string;
   noIndex?: boolean;
+  offers?: readonly SEOOffer[];
 } & (
   | { page: SEOPage; title?: string; description?: string }
   | { page?: never; title: string; description: string }
 );
 
-const { page, title, description, image, noIndex = false, showFooter = true } = Astro.props;
+const {
+  page,
+  title,
+  description,
+  image,
+  noIndex = false,
+  showFooter = true,
+  offers,
+} = Astro.props;
 const seoData = page ? seo[page] : undefined;
 const pageTitle = title ?? seoData?.title ?? '';
 const pageDescription = description ?? seoData?.description ?? '';
@@ -28,7 +37,13 @@ const pageDescription = description ?? seoData?.description ?? '';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
     <link rel="icon" type="image/png" href="/icons/logo.png" />
-    <SEO title={pageTitle} description={pageDescription} image={image} noIndex={noIndex} />
+    <SEO
+      title={pageTitle}
+      description={pageDescription}
+      image={image}
+      noIndex={noIndex}
+      offers={offers}
+    />
     <slot name="head" />
   </head>
   <body>
