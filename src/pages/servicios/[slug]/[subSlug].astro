@@ -1,17 +1,20 @@
 ---
-import BaseLayout from '../../../layouts/BaseLayout.astro';
-import ButtonPay from '../../../components/ux/ButtonPay.astro';
-import { services, type ServiceSubService } from '../../../data/services/ts/services';
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import ButtonPay from "../../../components/ux/ButtonPay.astro";
+import {
+  services,
+  type ServiceSubService,
+} from "../../../data/services/ts/services";
 import {
   createSEOOffer,
   formatCLPPrice,
   getOfferId,
   normalizeSEOUrl,
-} from '../../../data/seo';
-import InteractiveHoverButton from '../../../components/ui/InteractiveHoverButton.astro';
-import maestroMascotaImage from '../../../assets/images/funerario/IMG-20260716-WA0683.jpg';
-import packFunerarioImage from '../../../assets/images/funerario/20260109_162323.jpg';
-import saxofonLedChispaFriaImage from '../../../assets/images/YO/servicios/Saxofón LED + chispa fría.jpeg';
+} from "../../../data/seo";
+import InteractiveHoverButton from "../../../components/ui/InteractiveHoverButton.astro";
+import maestroMascotaImage from "../../../assets/images/funerario/IMG-20260716-WA0683.jpg";
+import packFunerarioImage from "../../../assets/images/funerario/20260109_162323.jpg";
+import saxofonLedChispaFriaImage from "../../../assets/images/YO/servicios/Saxofón LED + chispa fría.jpeg";
 
 type Props = {
   service: (typeof services)[number];
@@ -31,9 +34,10 @@ export function getStaticPaths() {
 }
 
 const { service, subService } = Astro.props as Props;
-const site = Astro.site ?? new URL('https://saxeventos.cl');
-const subServiceUrl = normalizeSEOUrl(Astro.url.pathname, site)
-  ?? new URL(Astro.url.pathname, site).href;
+const site = Astro.site ?? new URL("https://saxeventos.cl");
+const subServiceUrl =
+  normalizeSEOUrl(Astro.url.pathname, site) ??
+  new URL(Astro.url.pathname, site).href;
 const subServiceOffer = createSEOOffer({
   name: subService.name,
   description: subService.description,
@@ -50,24 +54,26 @@ const originalPriceLabel = subServiceOffer
 const discountPercent = subServiceOffer?.discountPercent;
 const displayPriceLabel = currentPriceLabel ?? subService.priceLabel;
 const detail = subService.detail ?? {
-  sectionEyebrow: 'Una propuesta a tu medida',
+  sectionEyebrow: "Una propuesta a tu medida",
   sectionTitle: subService.name,
   sectionDescription: subService.description,
-  finalEyebrow: 'Consulta disponibilidad',
-  finalTitle: 'Da el siguiente paso.',
-  ctaLabel: 'Consultar disponibilidad',
+  finalEyebrow: "Consulta disponibilidad",
+  finalTitle: "Da el siguiente paso.",
+  ctaLabel: "Consultar disponibilidad",
   imageAlt: `Presentación de ${subService.name}`,
 };
-const paymentHref = subService.paymentHref?.trim() ?? '';
+const paymentHref = subService.paymentHref?.trim() ?? "";
 const hasValidPaymentLink = (() => {
   if (!paymentHref) return false;
 
   try {
     const candidate = new URL(paymentHref, subServiceUrl);
-    return candidate.protocol === 'https:'
-      && candidate.hostname === 'www.flow.cl'
-      && candidate.pathname === '/btn.php'
-      && Boolean(candidate.searchParams.get('token'));
+    return (
+      candidate.protocol === "https:" &&
+      candidate.hostname === "www.flow.cl" &&
+      candidate.pathname === "/btn.php" &&
+      Boolean(candidate.searchParams.get("token"))
+    );
   } catch {
     return false;
   }
@@ -75,12 +81,16 @@ const hasValidPaymentLink = (() => {
 const canPay = Boolean(subServiceOffer && hasValidPaymentLink);
 // Las imágenes de `src/assets` deben importarse para que Astro las procese.
 const assetImages: Record<string, string> = {
-  '/assets/images/funerario/IMG-20260716-WA0683.jpg': maestroMascotaImage.src,
-  '/assets/images/funerario/20260109_162323.jpg': packFunerarioImage.src,
-  '/assets/images/YO/servicios/Saxofón LED + chispa fría.jpeg': saxofonLedChispaFriaImage.src,
+  "/assets/images/funerario/IMG-20260716-WA0683.jpg": maestroMascotaImage.src,
+  "/assets/images/funerario/20260109_162323.jpg": packFunerarioImage.src,
+  "/assets/images/YO/servicios/Saxofón LED + chispa fría.jpeg":
+    saxofonLedChispaFriaImage.src,
 };
-const imageUrl = assetImages[subService.image]
-  ?? (subService.image.startsWith('/images/') ? '/icons/logo.png' : subService.image);
+const imageUrl =
+  assetImages[subService.image] ??
+  (subService.image.startsWith("/images/")
+    ? "/icons/logo.png"
+    : subService.image);
 ---
 
 <BaseLayout
@@ -104,27 +114,38 @@ const imageUrl = assetImages[subService.image]
             <div class="service-detail__price-current">
               <dt>
                 {originalPriceLabel
-                  ? 'Precio promocional'
+                  ? "Precio promocional"
                   : currentPriceLabel
-                    ? 'Precio del servicio'
-                    : 'Precio del servicio a convenir'}
+                    ? "Precio del servicio"
+                    : "Precio del servicio a convenir"}
               </dt>
               <dd>
-                <strong>{currentPriceLabel ? `$ ${currentPriceLabel}` : displayPriceLabel}</strong>
+                <strong>
+                  {currentPriceLabel
+                    ? `$ ${currentPriceLabel}`
+                    : displayPriceLabel}
+                </strong>
                 {currentPriceLabel ? <span>CLP · Por evento</span> : null}
-                {discountPercent ? <span>-{discountPercent}% de descuento</span> : null}
+                {discountPercent ? (
+                  <span>-{discountPercent}% de descuento</span>
+                ) : null}
               </dd>
             </div>
             {originalPriceLabel ? (
               <div class="service-detail__price-original">
                 <dt>Precio habitual</dt>
-                <dd><del>$ {originalPriceLabel}</del></dd>
+                <dd>
+                  <del>$ {originalPriceLabel}</del>
+                </dd>
               </div>
             ) : null}
           </dl>
         ) : null}
         {canPay ? (
-          <ButtonPay href={paymentHref} name={`Pagar y reservar ${subService.name} ↗`} />
+          <ButtonPay
+            href={paymentHref}
+            name={`Pagar y reservar ${subService.name} ↗`}
+          />
         ) : (
           <InteractiveHoverButton
             href="/contacto"
@@ -147,31 +168,44 @@ const imageUrl = assetImages[subService.image]
       </figure>
     </div>
 
-    <section class="service-detail__body" aria-labelledby="service-details-title">
+    <section
+      class="service-detail__body"
+      aria-labelledby="service-details-title"
+    >
       <div>
         <p class="service-detail__eyebrow">{detail.sectionEyebrow}</p>
         <h2 id="service-details-title">{detail.sectionTitle}</h2>
       </div>
 
       <div class="service-detail__content">
-        <p>
-          {detail.sectionDescription}
-        </p>
+        <p>{detail.sectionDescription}</p>
         <ul class="service-detail__highlights">
-          {subService.highlights.map((highlight) => <li>{highlight}</li>)}
+          {subService.highlights.map((highlight) => (
+            <li>{highlight}</li>
+          ))}
         </ul>
       </div>
     </section>
 
     <figure class="service-detail__image service-detail__image--wide">
-      <img src={imageUrl} alt={detail.imageAlt} width="1400" height="700" loading="lazy" decoding="async" />
+      <img
+        src={imageUrl}
+        alt={detail.imageAlt}
+        width="1400"
+        height="700"
+        loading="lazy"
+        decoding="async"
+      />
     </figure>
 
     <section class="service-detail__final-cta" aria-label="Reservar servicio">
       <p class="service-detail__eyebrow">{detail.finalEyebrow}</p>
       <h2>{detail.finalTitle}</h2>
       {canPay ? (
-        <ButtonPay href={paymentHref} name={`Pagar y reservar ${subService.name} ↗`} />
+        <ButtonPay
+          href={paymentHref}
+          name={`Pagar y reservar ${subService.name} ↗`}
+        />
       ) : (
         <InteractiveHoverButton
           href="/contacto"
@@ -183,18 +217,22 @@ const imageUrl = assetImages[subService.image]
   </article>
 </BaseLayout>
 
-<script type="application/ld+json" set:html={JSON.stringify({
-  '@context': 'https://schema.org',
-  '@type': 'Service',
-  name: subService.name,
-  description: subService.description,
-  serviceType: 'Música de saxofón en vivo para eventos',
-  provider: { '@id': 'https://saxeventos.cl/#business' },
-  areaServed: { '@type': 'Country', name: 'Chile' },
-  url: subServiceUrl,
-  ...(subServiceOffer ? { offers: { '@id': getOfferId(subServiceUrl) } } : {}),
-})} />
-
+<script
+  type="application/ld+json"
+  set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: subService.name,
+    description: subService.description,
+    serviceType: "Música de saxofón en vivo para eventos",
+    provider: { "@id": "https://saxeventos.cl/#business" },
+    areaServed: { "@type": "Country", name: "Chile" },
+    url: subServiceUrl,
+    ...(subServiceOffer
+      ? { offers: { "@id": getOfferId(subServiceUrl) } }
+      : {}),
+  })}
+/>
 <style>
-  @import '../../../styles/pages/servicios/service-detail.css';
+  @import "../../../styles/pages/servicios/service-detail.css";
 </style>
